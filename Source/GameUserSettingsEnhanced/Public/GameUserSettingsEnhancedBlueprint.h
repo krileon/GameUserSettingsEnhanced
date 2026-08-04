@@ -20,6 +20,8 @@ public:
 	virtual void ResetToCurrentSettings() override;
 	virtual bool IsDirty() const override;
 	virtual void ValidateSettings() override;
+	virtual void RunHardwareBenchmark( int32 WorkScale, float CPUMultiplier, float GPUMultiplier ) override;
+	virtual void ApplyHardwareBenchmarkResults() override;
 
 	UFUNCTION( BlueprintPure, Category = "Settings", meta = ( ToolTip = "Checks if any of the Blueprint Variable Values differ from the saved Config Values." ) )
 	bool IsBlueprintDirty() const;
@@ -32,6 +34,15 @@ public:
 
 	UFUNCTION( BlueprintImplementableEvent, Category = "Settings" )
 	void OnApplyBlueprintSettings();
+
+	UFUNCTION( BlueprintImplementableEvent, Category = "Settings" )
+	void OnResetBlueprintSettings();
+
+	UFUNCTION( BlueprintImplementableEvent, Category = "Settings" )
+	void OnBenchmarkBlueprintSettings();
+
+	UFUNCTION( BlueprintImplementableEvent, Category = "Settings" )
+	void OnApplyBenchmarkBlueprintSettings();
 
 protected:
 	void LoadBlueprintSettings();

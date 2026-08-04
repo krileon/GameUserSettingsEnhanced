@@ -40,6 +40,8 @@ void UGameUserSettingsEnhancedBlueprint::SetToDefaults()
  	Super::SetToDefaults();
 
 	ResetBlueprintSettings();
+
+	OnResetBlueprintSettings();
 }
 
 void UGameUserSettingsEnhancedBlueprint::ResetToCurrentSettings()
@@ -63,6 +65,20 @@ void UGameUserSettingsEnhancedBlueprint::ValidateSettings()
  	Super::ValidateSettings();
 
 	ValidateBlueprintSettings();
+}
+
+void UGameUserSettingsEnhancedBlueprint::RunHardwareBenchmark( int32 WorkScale, float CPUMultiplier, float GPUMultiplier )
+{
+	Super::RunHardwareBenchmark( WorkScale, CPUMultiplier, GPUMultiplier );
+
+	OnBenchmarkBlueprintSettings();
+}
+
+void UGameUserSettingsEnhancedBlueprint::ApplyHardwareBenchmarkResults()
+{
+	OnApplyBenchmarkBlueprintSettings();
+
+	Super::ApplyHardwareBenchmarkResults();
 }
 
 void UGameUserSettingsEnhancedBlueprint::SaveBlueprintSettings()
