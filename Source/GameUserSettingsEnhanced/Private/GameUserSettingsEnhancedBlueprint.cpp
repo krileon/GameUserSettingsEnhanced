@@ -24,6 +24,8 @@ void UGameUserSettingsEnhancedBlueprint::SaveSettings()
 	SaveBlueprintSettings();
 
 	Super::SaveSettings();
+
+	bIsDirty = false;
 }
 
 void UGameUserSettingsEnhancedBlueprint::ApplyNonResolutionSettings()
@@ -33,6 +35,46 @@ void UGameUserSettingsEnhancedBlueprint::ApplyNonResolutionSettings()
 	ApplyBlueprintSettings();
 
 	OnApplyBlueprintSettings();
+}
+
+void UGameUserSettingsEnhancedBlueprint::ApplyDirtySettings( bool bCheckForCommandLineOverrides )
+{
+	bool ResolutionDirty = ( IsScreenResolutionDirty() || IsFullscreenModeDirty() );
+	bool NonResolutionDirty = IsNonResolutionDirty();
+
+	if ( ! ( ResolutionDirty && NonResolutionDirty ) ) {
+		return;
+	}
+
+	if ( ResolutionDirty && NonResolutionDirty ) {
+		ApplySettings( bCheckForCommandLineOverrides );
+		return;
+	}
+
+	if ( ResolutionDirty ) {
+		ApplyResolutionSettings( bCheckForCommandLineOverrides );
+	}
+
+	if ( NonResolutionDirty ) {
+		ApplyNonResolutionSettings();
+	}
+
+	RequestUIUpdate();
+
+	SaveSettings();
+}
+
+void UGameUserSettingsEnhancedBlueprint::ApplyDirtyNonResolutionSettings()
+{
+	if ( ! IsNonResolutionDirty() ) {
+		return;
+	}
+
+	ApplyNonResolutionSettings();
+
+	RequestUIUpdate();
+
+	SaveSettings();
 }
 
 void UGameUserSettingsEnhancedBlueprint::SetToDefaults()
@@ -49,15 +91,23 @@ void UGameUserSettingsEnhancedBlueprint::ResetToCurrentSettings()
  	Super::ResetToCurrentSettings();
 
 	LoadBlueprintSettings();
+
+	bIsDirty = false;
+}
+
+void UGameUserSettingsEnhancedBlueprint::SetIsDirty( bool IsDirty )
+{
+ 	bIsDirty = IsDirty;
 }
 
 bool UGameUserSettingsEnhancedBlueprint::IsDirty() const
 {
-	if ( Super::IsDirty() ) {
-		return true;
-	}
+	return ( bIsDirty || Super::IsDirty() || IsBlueprintDirty() );
+}
 
-	return IsBlueprintDirty();
+bool UGameUserSettingsEnhancedBlueprint::IsNonResolutionDirty() const
+{
+	return ( bIsDirty || IsVSyncDirty() || IsDynamicResolutionDirty() || IsBlueprintDirty() );
 }
 
 void UGameUserSettingsEnhancedBlueprint::ValidateSettings()
@@ -512,6 +562,10 @@ void UGameUserSettingsEnhancedBlueprint::ApplyBlueprintSettings()
 
 bool UGameUserSettingsEnhancedBlueprint::IsBlueprintDirty() const
 {
+	if ( bIsDirty ) {
+		return true;
+	}
+
 	if ( ! GConfig ) {
 		return false;
 	}

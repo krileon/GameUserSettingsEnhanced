@@ -23,28 +23,42 @@ public:
 	virtual void RunHardwareBenchmark( int32 WorkScale, float CPUMultiplier, float GPUMultiplier ) override;
 	virtual void ApplyHardwareBenchmarkResults() override;
 
+	UFUNCTION( BlueprintCallable, Category = "Settings", meta = ( bCheckForCommandLineOverrides = true, ToolTip = "Checks if any settings are dirty before applying then saving them. Does nothing if settings are not dirty." ) )
+	void ApplyDirtySettings( bool bCheckForCommandLineOverrides );
+
+	UFUNCTION( BlueprintCallable, Category = "Settings", meta = ( ToolTip = "Checks if any Non Resolution settings are dirty before applying then saving them. Does nothing if settings are not dirty." ) )
+	void ApplyDirtyNonResolutionSettings();
+
+	UFUNCTION( BlueprintPure, Category = "Settings", meta = ( ToolTip = "Checks if any of the Non Resolution settings differ from the saved Config Values." ) )
+	bool IsNonResolutionDirty() const;
+
 	UFUNCTION( BlueprintPure, Category = "Settings", meta = ( ToolTip = "Checks if any of the Blueprint Variable Values differ from the saved Config Values." ) )
 	bool IsBlueprintDirty() const;
 
-	UFUNCTION( BlueprintImplementableEvent, Category = "Settings" )
+	UFUNCTION( BlueprintCallable, Category = "Settings", meta = ( ToolTip = "Explicitly notifies the configuration that settings have changed." ) )
+	void SetIsDirty( bool IsDirty );
+
+	UFUNCTION( BlueprintImplementableEvent, Category = "Settings|Event" )
 	void OnLoadBlueprintSettings();
 
-	UFUNCTION( BlueprintImplementableEvent, Category = "Settings" )
+	UFUNCTION( BlueprintImplementableEvent, Category = "Settings|Event" )
 	void OnSaveBlueprintSettings();
 
-	UFUNCTION( BlueprintImplementableEvent, Category = "Settings" )
+	UFUNCTION( BlueprintImplementableEvent, Category = "Settings|Event" )
 	void OnApplyBlueprintSettings();
 
-	UFUNCTION( BlueprintImplementableEvent, Category = "Settings" )
+	UFUNCTION( BlueprintImplementableEvent, Category = "Settings|Event" )
 	void OnResetBlueprintSettings();
 
-	UFUNCTION( BlueprintImplementableEvent, Category = "Settings" )
+	UFUNCTION( BlueprintImplementableEvent, Category = "Settings|Event" )
 	void OnBenchmarkBlueprintSettings();
 
-	UFUNCTION( BlueprintImplementableEvent, Category = "Settings" )
+	UFUNCTION( BlueprintImplementableEvent, Category = "Settings|Event" )
 	void OnApplyBenchmarkBlueprintSettings();
 
 protected:
+	bool bIsDirty = false;
+
 	void LoadBlueprintSettings();
 	void SaveBlueprintSettings();
 	void ResetBlueprintSettings();
