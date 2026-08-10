@@ -36,7 +36,31 @@ public:
 	bool IsBlueprintDirty() const;
 
 	UFUNCTION( BlueprintCallable, Category = "Settings", meta = ( ToolTip = "Explicitly notifies the configuration that settings have changed." ) )
-	void SetIsDirty( bool IsDirty );
+	void SetIsDirty( const bool IsDirty );
+
+	UFUNCTION( BlueprintCallable, Category = "Settings|Console Variables" )
+	bool GetBoolConsoleVariable( const FString& Variable ) const;
+
+	UFUNCTION( BlueprintCallable, Category = "Settings|Console Variables", meta = ( ToolTip = "Sets a ECVF_SetByGameSetting scoped console variable. This is useful for ensuring propery CVar scope as Execute Console Command applies to global scope overriding everything." ) )
+	void SetBoolConsoleVariable( const FString& Variable, const bool Value );
+
+	UFUNCTION( BlueprintCallable, Category = "Settings|Console Variables" )
+	int32 GetIntConsoleVariable( const FString& Variable ) const;
+
+	UFUNCTION( BlueprintCallable, Category = "Settings|Console Variables", meta = ( ToolTip = "Sets a ECVF_SetByGameSetting scoped console variable. This is useful for ensuring propery CVar scope as Execute Console Command applies to global scope overriding everything." ) )
+	void SetIntConsoleVariable( const FString& Variable, const int32 Value );
+
+	UFUNCTION( BlueprintCallable, Category = "Settings|Console Variables" )
+	float GetFloatConsoleVariable( const FString& Variable ) const;
+
+	UFUNCTION( BlueprintCallable, Category = "Settings|Console Variables", meta = ( ToolTip = "Sets a ECVF_SetByGameSetting scoped console variable. This is useful for ensuring propery CVar scope as Execute Console Command applies to global scope overriding everything." ) )
+	void SetFloatConsoleVariable( const FString& Variable, const float Value );
+
+	UFUNCTION( BlueprintCallable, Category = "Settings|Console Variables" )
+	FString GetStringConsoleVariable( const FString& Variable ) const;
+
+	UFUNCTION( BlueprintCallable, Category = "Settings|Console Variables", meta = ( ToolTip = "Sets a ECVF_SetByGameSetting scoped console variable. This is useful for ensuring propery CVar scope as Execute Console Command applies to global scope overriding everything." ) )
+	void SetStringConsoleVariable( const FString& Variable, const FString& Value );
 
 	UFUNCTION( BlueprintImplementableEvent, Category = "Settings|Event" )
 	void OnLoadBlueprintSettings();
@@ -55,6 +79,9 @@ public:
 
 	UFUNCTION( BlueprintImplementableEvent, Category = "Settings|Event" )
 	void OnApplyBenchmarkBlueprintSettings();
+
+	UFUNCTION( BlueprintImplementableEvent, Category = "Settings|Event" )
+	void OnApplyConsoleVariables();
 
 protected:
 	bool bIsDirty = false;

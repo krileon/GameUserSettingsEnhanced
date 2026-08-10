@@ -95,7 +95,7 @@ void UGameUserSettingsEnhancedBlueprint::ResetToCurrentSettings()
 	bIsDirty = false;
 }
 
-void UGameUserSettingsEnhancedBlueprint::SetIsDirty( bool IsDirty )
+void UGameUserSettingsEnhancedBlueprint::SetIsDirty( const bool IsDirty )
 {
  	bIsDirty = IsDirty;
 }
@@ -129,6 +129,94 @@ void UGameUserSettingsEnhancedBlueprint::ApplyHardwareBenchmarkResults()
 	OnApplyBenchmarkBlueprintSettings();
 
 	Super::ApplyHardwareBenchmarkResults();
+}
+
+bool UGameUserSettingsEnhancedBlueprint::GetBoolConsoleVariable( const FString& Variable ) const
+{
+	IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable( *Variable );
+
+	if ( ! CVar ) {
+		return false;
+	}
+
+	return CVar->GetBool();
+}
+
+void UGameUserSettingsEnhancedBlueprint::SetBoolConsoleVariable( const FString& Variable, const bool Value )
+{
+	IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable( *Variable );
+
+	if ( ! CVar ) {
+		return;
+	}
+
+	CVar->Set( Value, ECVF_SetByGameSetting );
+}
+
+int32 UGameUserSettingsEnhancedBlueprint::GetIntConsoleVariable( const FString& Variable ) const
+{
+	IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable( *Variable );
+
+	if ( ! CVar ) {
+		return 0;
+	}
+
+	return CVar->GetInt();
+}
+
+void UGameUserSettingsEnhancedBlueprint::SetIntConsoleVariable( const FString& Variable, const int32 Value )
+{
+	IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable( *Variable );
+
+	if ( ! CVar ) {
+		return;
+	}
+
+	CVar->Set( Value, ECVF_SetByGameSetting );
+}
+
+float UGameUserSettingsEnhancedBlueprint::GetFloatConsoleVariable( const FString& Variable ) const
+{
+	IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable( *Variable );
+
+	if ( ! CVar ) {
+		return 0.0f;
+	}
+
+	return CVar->GetFloat();
+}
+
+void UGameUserSettingsEnhancedBlueprint::SetFloatConsoleVariable( const FString& Variable, const float Value )
+{
+	IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable( *Variable );
+
+	if ( ! CVar ) {
+		return;
+	}
+
+	CVar->Set( Value, ECVF_SetByGameSetting );
+}
+
+FString UGameUserSettingsEnhancedBlueprint::GetStringConsoleVariable( const FString& Variable ) const
+{
+	IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable( *Variable );
+
+	if ( ! CVar ) {
+		return TEXT( "" );
+	}
+
+	return CVar->GetString();
+}
+
+void UGameUserSettingsEnhancedBlueprint::SetStringConsoleVariable( const FString& Variable, const FString& Value )
+{
+	IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable( *Variable );
+
+	if ( ! CVar ) {
+		return;
+	}
+
+	CVar->Set( *Value, ECVF_SetByGameSetting );
 }
 
 void UGameUserSettingsEnhancedBlueprint::SaveBlueprintSettings()
@@ -558,6 +646,8 @@ void UGameUserSettingsEnhancedBlueprint::ApplyBlueprintSettings()
 			CVar->Set( *CurrentValue, ECVF_SetByGameSetting );
 		}
 	}
+
+	OnApplyConsoleVariables();
 }
 
 bool UGameUserSettingsEnhancedBlueprint::IsBlueprintDirty() const
