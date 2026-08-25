@@ -12,9 +12,9 @@ void UGameUserSettingsEnhancedBlueprint::LoadSettings( bool bForceReload )
 
 	LoadBlueprintSettings();
 
-	ApplyBlueprintSettings();
-
 	OnLoadBlueprintSettings();
+
+	OnApplyConsoleVariables();
 }
 
 void UGameUserSettingsEnhancedBlueprint::SaveSettings()
@@ -32,9 +32,9 @@ void UGameUserSettingsEnhancedBlueprint::ApplyNonResolutionSettings()
 {
 	Super::ApplyNonResolutionSettings();
 
-	ApplyBlueprintSettings();
-
 	OnApplyBlueprintSettings();
+
+	OnApplyConsoleVariables();
 }
 
 void UGameUserSettingsEnhancedBlueprint::ApplyDirtySettings( bool bCheckForCommandLineOverrides )
@@ -535,121 +535,6 @@ void UGameUserSettingsEnhancedBlueprint::ResetBlueprintSettings()
 	}
 }
 
-void UGameUserSettingsEnhancedBlueprint::ApplyBlueprintSettings()
-{
-	UClass* MyClass = GetClass();
-
-	if ( ! MyClass->HasAnyClassFlags( CLASS_CompiledFromBlueprint ) ) {
-		return;
-	}
-
-	for ( TFieldIterator<FProperty> PropIt( MyClass ); PropIt; ++PropIt ) {
-		FProperty* Property = *PropIt;
-
-		if ( ! Property->GetOwnerClass()->HasAnyClassFlags( CLASS_CompiledFromBlueprint ) ) {
-			continue;
-		}
-
-		if ( ! Property->HasAnyPropertyFlags( CPF_Edit ) ) {
-			continue;
-		}
-
-		FString CVarName = ConsoleVariables.FindRef( Property->GetName() );
-
-		if ( CVarName.IsEmpty() ) {
-			continue;
-		}
-
-		IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable( *CVarName );
-
-		if ( ! CVar ) {
-			continue;
-		}
-
-		const void* ValuePtr = Property->ContainerPtrToValuePtr<void>( this );
-
-		if ( FBoolProperty* BoolProp = CastField<FBoolProperty>( Property ) ) {
-			bool CurrentValue = BoolProp->GetPropertyValue( ValuePtr );
-
-			CVar->Set( CurrentValue, ECVF_SetByGameSetting );
-		} else if ( FIntProperty* IntProp = CastField<FIntProperty>( Property ) ) {
-			int32 CurrentValue = IntProp->GetPropertyValue( ValuePtr );
-
-			CVar->Set( CurrentValue, ECVF_SetByGameSetting );
-		} else if ( FFloatProperty* FloatProp = CastField<FFloatProperty>( Property ) ) {
-			float CurrentValue = FloatProp->GetPropertyValue( ValuePtr );
-
-			CVar->Set( CurrentValue, ECVF_SetByGameSetting );
-		} else if ( FDoubleProperty* DoubleProp = CastField<FDoubleProperty>( Property ) ) {
-			double CurrentValue = DoubleProp->GetPropertyValue( ValuePtr );
-
-			CVar->Set( static_cast<float>( CurrentValue ), ECVF_SetByGameSetting );
-		} else if ( FNameProperty* NameProp = CastField<FNameProperty>( Property ) ) {
-			FName CurrentValue = NameProp->GetPropertyValue( ValuePtr );
-
-			CVar->Set( *CurrentValue.ToString(), ECVF_SetByGameSetting );
-		} else if ( FEnumProperty* EnumProp = CastField<FEnumProperty>( Property ) ) {
-			int64 CurrentValue = EnumProp->GetUnderlyingProperty()->GetSignedIntPropertyValue( ValuePtr );
-
-			CVar->Set( static_cast<int32>( CurrentValue ), ECVF_SetByGameSetting );
-		} else if ( FStrProperty* StrProp = CastField<FStrProperty>( Property ) ) {
-			FString CurrentValue = StrProp->GetPropertyValue( ValuePtr );
-
-			CVar->Set( *CurrentValue, ECVF_SetByGameSetting );
-		} else if ( FByteProperty* ByteProp = CastField<FByteProperty>( Property ) ) {
-			uint8 CurrentValue = ByteProp->GetPropertyValue( ValuePtr );
-
-			CVar->Set( static_cast<int32>( CurrentValue ), ECVF_SetByGameSetting );
-		} else if ( FInt64Property* Int64Prop = CastField<FInt64Property>( Property ) ) {
-			int64 CurrentValue = Int64Prop->GetPropertyValue( ValuePtr );
-
-			CVar->Set( *FString::Printf( TEXT( "%lld" ), CurrentValue ), ECVF_SetByGameSetting );
-		} else if ( FTextProperty* TextProp = CastField<FTextProperty>( Property ) ) {
-			FText CurrentValue = TextProp->GetPropertyValue( ValuePtr );
-
-			CVar->Set( *CurrentValue.ToString(), ECVF_SetByGameSetting );
-		} else if ( FStructProperty* StructProp = CastField<FStructProperty>( Property ) ) {
-			FString CurrentValue;
-
-			StructProp->ExportTextItem_Direct( CurrentValue, ValuePtr, nullptr, this, PPF_None, nullptr );
-
-			CVar->Set( *CurrentValue, ECVF_SetByGameSetting );
-		} else if ( FObjectProperty* ObjProp = CastField<FObjectProperty>( Property ) ) {
-			FString CurrentValue;
-
-			ObjProp->ExportTextItem_Direct( CurrentValue, ValuePtr, nullptr, this, PPF_None, nullptr );
-
-			CVar->Set( *CurrentValue, ECVF_SetByGameSetting );
-		} else if ( FSoftObjectProperty* SoftObjProp = CastField<FSoftObjectProperty>( Property ) ) {
-			FString CurrentValue;
-
-			SoftObjProp->ExportTextItem_Direct( CurrentValue, ValuePtr, nullptr, this, PPF_None, nullptr );
-
-			CVar->Set( *CurrentValue, ECVF_SetByGameSetting );
-		} else if ( FArrayProperty* ArrayProp = CastField<FArrayProperty>( Property ) ) {
-			FString CurrentValue;
-
-			ArrayProp->ExportTextItem_Direct( CurrentValue, ValuePtr, nullptr, this, PPF_None, nullptr );
-
-			CVar->Set( *CurrentValue, ECVF_SetByGameSetting );
-		} else if ( FMapProperty* MapProp = CastField<FMapProperty>( Property ) ) {
-			FString CurrentValue;
-
-			MapProp->ExportTextItem_Direct( CurrentValue, ValuePtr, nullptr, this, PPF_None, nullptr );
-
-			CVar->Set( *CurrentValue, ECVF_SetByGameSetting );
-		} else if ( FSetProperty* SetProp = CastField<FSetProperty>( Property ) ) {
-			FString CurrentValue;
-
-			SetProp->ExportTextItem_Direct( CurrentValue, ValuePtr, nullptr, this, PPF_None, nullptr );
-
-			CVar->Set( *CurrentValue, ECVF_SetByGameSetting );
-		}
-	}
-
-	OnApplyConsoleVariables();
-}
-
 bool UGameUserSettingsEnhancedBlueprint::IsBlueprintDirty() const
 {
 	if ( bIsDirty ) {
@@ -953,30 +838,4 @@ void UGameUserSettingsEnhancedBlueprint::ValidateBlueprintSettings()
 
 		GConfig->RemoveKeyFromSection( *SectionName, *It.Key().ToString(), GGameUserSettingsIni );
 	}
-}
-
-TArray<FString> UGameUserSettingsEnhancedBlueprint::GetBlueprintVariableOptions() const
-{
-	TArray<FString> Options;
-	UClass* MyClass = GetClass();
-
-	if ( ! MyClass->HasAnyClassFlags( CLASS_CompiledFromBlueprint ) ) {
-		return Options;
-	}
-
-	for ( TFieldIterator<FProperty> PropIt( MyClass ); PropIt; ++PropIt ) {
-		FProperty* Property = *PropIt;
-
-		if ( ! Property->GetOwnerClass()->HasAnyClassFlags( CLASS_CompiledFromBlueprint ) ) {
-			continue;
-		}
-
-		if ( ! Property->HasAnyPropertyFlags( CPF_Edit ) ) {
-			continue;
-		}
-
-		Options.Add( Property->GetName() );
-	}
-
-	return Options;
 }

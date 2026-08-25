@@ -80,7 +80,7 @@ public:
 	UFUNCTION( BlueprintImplementableEvent, Category = "Settings|Event" )
 	void OnApplyBenchmarkBlueprintSettings();
 
-	UFUNCTION( BlueprintImplementableEvent, Category = "Settings|Event" )
+	UFUNCTION( BlueprintImplementableEvent, Category = "Settings|Event", meta = ( ToolTip = "Ideal for setting CVars as this event happens anytime settings are loaded or applied." ) )
 	void OnApplyConsoleVariables();
 
 protected:
@@ -89,12 +89,5 @@ protected:
 	void LoadBlueprintSettings();
 	void SaveBlueprintSettings();
 	void ResetBlueprintSettings();
-	void ApplyBlueprintSettings();
 	void ValidateBlueprintSettings();
-
-	UPROPERTY( EditAnywhere, Category = "Settings", meta = ( GetKeyOptions = "GetBlueprintVariableOptions", ToolTip = "Select the Blueprint Variable to map into a Console Variable that will be set using CVar." ) )
-	TMap<FString, FString> ConsoleVariables;
-
-	UFUNCTION()
-	TArray<FString> GetBlueprintVariableOptions() const;
 };
