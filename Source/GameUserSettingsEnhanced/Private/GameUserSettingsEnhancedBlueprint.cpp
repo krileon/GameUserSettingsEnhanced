@@ -42,7 +42,7 @@ void UGameUserSettingsEnhancedBlueprint::ApplyDirtySettings( bool bCheckForComma
 	bool ResolutionDirty = ( IsScreenResolutionDirty() || IsFullscreenModeDirty() );
 	bool NonResolutionDirty = IsNonResolutionDirty();
 
-	if ( ! ( ResolutionDirty && NonResolutionDirty ) ) {
+	if ( ( ! ResolutionDirty ) && ( ! NonResolutionDirty ) ) {
 		return;
 	}
 
@@ -131,6 +131,35 @@ void UGameUserSettingsEnhancedBlueprint::ApplyHardwareBenchmarkResults()
 	Super::ApplyHardwareBenchmarkResults();
 }
 
+EConsoleVariableFlags UGameUserSettingsEnhancedBlueprint::ToConsoleVariableFlags( const EGameUserSettingsEnhancedPriority Priority )
+{
+	switch ( Priority ) {
+		case EGameUserSettingsEnhancedPriority::Constructor:
+			return ECVF_SetByConstructor;
+		case EGameUserSettingsEnhancedPriority::Scalability:
+			return ECVF_SetByScalability;
+		case EGameUserSettingsEnhancedPriority::ProjectSetting:
+			return ECVF_SetByProjectSetting;
+		case EGameUserSettingsEnhancedPriority::SystemSettingsIni:
+			return ECVF_SetBySystemSettingsIni;
+		case EGameUserSettingsEnhancedPriority::DeviceProfile:
+			return ECVF_SetByDeviceProfile;
+		case EGameUserSettingsEnhancedPriority::GameOverride:
+			return ECVF_SetByGameOverride;
+		case EGameUserSettingsEnhancedPriority::ConsoleVariablesIni:
+			return ECVF_SetByConsoleVariablesIni;
+		case EGameUserSettingsEnhancedPriority::Commandline:
+			 return ECVF_SetByCommandline;
+		case EGameUserSettingsEnhancedPriority::Code:
+			return ECVF_SetByCode;
+		case EGameUserSettingsEnhancedPriority::Console:
+			return ECVF_SetByConsole;
+		case EGameUserSettingsEnhancedPriority::GameSetting:
+		default:
+			return ECVF_SetByGameSetting;
+	}
+}
+
 bool UGameUserSettingsEnhancedBlueprint::GetBoolConsoleVariable( const FString& Variable ) const
 {
 	IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable( *Variable );
@@ -142,7 +171,7 @@ bool UGameUserSettingsEnhancedBlueprint::GetBoolConsoleVariable( const FString& 
 	return CVar->GetBool();
 }
 
-void UGameUserSettingsEnhancedBlueprint::SetBoolConsoleVariable( const FString& Variable, const bool Value )
+void UGameUserSettingsEnhancedBlueprint::SetBoolConsoleVariable( const FString& Variable, const bool Value, const EGameUserSettingsEnhancedPriority Priority )
 {
 	IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable( *Variable );
 
@@ -150,7 +179,7 @@ void UGameUserSettingsEnhancedBlueprint::SetBoolConsoleVariable( const FString& 
 		return;
 	}
 
-	CVar->Set( Value, ECVF_SetByGameSetting );
+	CVar->Set( Value, ToConsoleVariableFlags( Priority ) );
 }
 
 int32 UGameUserSettingsEnhancedBlueprint::GetIntConsoleVariable( const FString& Variable ) const
@@ -164,7 +193,7 @@ int32 UGameUserSettingsEnhancedBlueprint::GetIntConsoleVariable( const FString& 
 	return CVar->GetInt();
 }
 
-void UGameUserSettingsEnhancedBlueprint::SetIntConsoleVariable( const FString& Variable, const int32 Value )
+void UGameUserSettingsEnhancedBlueprint::SetIntConsoleVariable( const FString& Variable, const int32 Value, const EGameUserSettingsEnhancedPriority Priority )
 {
 	IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable( *Variable );
 
@@ -172,7 +201,7 @@ void UGameUserSettingsEnhancedBlueprint::SetIntConsoleVariable( const FString& V
 		return;
 	}
 
-	CVar->Set( Value, ECVF_SetByGameSetting );
+	CVar->Set( Value, ToConsoleVariableFlags( Priority ) );
 }
 
 float UGameUserSettingsEnhancedBlueprint::GetFloatConsoleVariable( const FString& Variable ) const
@@ -186,7 +215,7 @@ float UGameUserSettingsEnhancedBlueprint::GetFloatConsoleVariable( const FString
 	return CVar->GetFloat();
 }
 
-void UGameUserSettingsEnhancedBlueprint::SetFloatConsoleVariable( const FString& Variable, const float Value )
+void UGameUserSettingsEnhancedBlueprint::SetFloatConsoleVariable( const FString& Variable, const float Value, const EGameUserSettingsEnhancedPriority Priority )
 {
 	IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable( *Variable );
 
@@ -194,7 +223,7 @@ void UGameUserSettingsEnhancedBlueprint::SetFloatConsoleVariable( const FString&
 		return;
 	}
 
-	CVar->Set( Value, ECVF_SetByGameSetting );
+	CVar->Set( Value, ToConsoleVariableFlags( Priority ) );
 }
 
 FString UGameUserSettingsEnhancedBlueprint::GetStringConsoleVariable( const FString& Variable ) const
@@ -208,7 +237,7 @@ FString UGameUserSettingsEnhancedBlueprint::GetStringConsoleVariable( const FStr
 	return CVar->GetString();
 }
 
-void UGameUserSettingsEnhancedBlueprint::SetStringConsoleVariable( const FString& Variable, const FString& Value )
+void UGameUserSettingsEnhancedBlueprint::SetStringConsoleVariable( const FString& Variable, const FString& Value, const EGameUserSettingsEnhancedPriority Priority )
 {
 	IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable( *Variable );
 
@@ -216,7 +245,18 @@ void UGameUserSettingsEnhancedBlueprint::SetStringConsoleVariable( const FString
 		return;
 	}
 
-	CVar->Set( *Value, ECVF_SetByGameSetting );
+	CVar->Set( *Value, ToConsoleVariableFlags( Priority ) );
+}
+
+void UGameUserSettingsEnhancedBlueprint::UnsetConsoleVariable( const FString& Variable, const EGameUserSettingsEnhancedPriority Priority )
+{
+	IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable( *Variable );
+
+	if ( ! CVar ) {
+		return;
+	}
+
+	CVar->Unset( ToConsoleVariableFlags( Priority ) );
 }
 
 void UGameUserSettingsEnhancedBlueprint::SaveBlueprintSettings()
@@ -420,7 +460,7 @@ void UGameUserSettingsEnhancedBlueprint::LoadBlueprintSettings()
 		} else if ( FInt64Property* Int64Prop = CastField<FInt64Property>( Property ) ) {
 			FString ConfigValue;
 
-			if ( GConfig->GetString( *Section, *ConfigKey, ConfigValue, GGameUserSettingsIni ) ) {
+			if ( ! GConfig->GetString( *Section, *ConfigKey, ConfigValue, GGameUserSettingsIni ) ) {
 				continue;
 			}
 

@@ -7,6 +7,22 @@
 
 #include "GameUserSettingsEnhancedBlueprint.generated.h"
 
+UENUM( BlueprintType )
+enum class EGameUserSettingsEnhancedPriority : uint8
+{
+	Constructor,
+	Scalability,
+	GameSetting,
+	ProjectSetting,
+	SystemSettingsIni,
+	DeviceProfile,
+	GameOverride,
+	ConsoleVariablesIni,
+	Commandline,
+	Code,
+	Console
+};
+
 UCLASS( Blueprintable, BlueprintType )
 class GAMEUSERSETTINGSENHANCED_API UGameUserSettingsEnhancedBlueprint : public UGameUserSettings
 {
@@ -41,26 +57,29 @@ public:
 	UFUNCTION( BlueprintCallable, Category = "Settings|Console Variables" )
 	bool GetBoolConsoleVariable( const FString& Variable ) const;
 
-	UFUNCTION( BlueprintCallable, Category = "Settings|Console Variables", meta = ( ToolTip = "Sets a ECVF_SetByGameSetting scoped console variable. This is useful for ensuring propery CVar scope as Execute Console Command applies to global scope overriding everything." ) )
-	void SetBoolConsoleVariable( const FString& Variable, const bool Value );
+	UFUNCTION( BlueprintCallable, Category = "Settings|Console Variables", meta = ( ToolTip = "Sets a console variable at the given Priority. This is useful for ensuring proper CVar scope as Execute Console Command applies to global scope overriding everything. A CVar can only be changed by a Priority equal to or higher than the one that last set it." ) )
+	void SetBoolConsoleVariable( const FString& Variable, const bool Value, const EGameUserSettingsEnhancedPriority Priority = EGameUserSettingsEnhancedPriority::GameSetting );
 
 	UFUNCTION( BlueprintCallable, Category = "Settings|Console Variables" )
 	int32 GetIntConsoleVariable( const FString& Variable ) const;
 
-	UFUNCTION( BlueprintCallable, Category = "Settings|Console Variables", meta = ( ToolTip = "Sets a ECVF_SetByGameSetting scoped console variable. This is useful for ensuring propery CVar scope as Execute Console Command applies to global scope overriding everything." ) )
-	void SetIntConsoleVariable( const FString& Variable, const int32 Value );
+	UFUNCTION( BlueprintCallable, Category = "Settings|Console Variables", meta = ( ToolTip = "Sets a console variable at the given Priority. This is useful for ensuring proper CVar scope as Execute Console Command applies to global scope overriding everything. A CVar can only be changed by a Priority equal to or higher than the one that last set it." ) )
+	void SetIntConsoleVariable( const FString& Variable, const int32 Value, const EGameUserSettingsEnhancedPriority Priority = EGameUserSettingsEnhancedPriority::GameSetting );
 
 	UFUNCTION( BlueprintCallable, Category = "Settings|Console Variables" )
 	float GetFloatConsoleVariable( const FString& Variable ) const;
 
-	UFUNCTION( BlueprintCallable, Category = "Settings|Console Variables", meta = ( ToolTip = "Sets a ECVF_SetByGameSetting scoped console variable. This is useful for ensuring propery CVar scope as Execute Console Command applies to global scope overriding everything." ) )
-	void SetFloatConsoleVariable( const FString& Variable, const float Value );
+	UFUNCTION( BlueprintCallable, Category = "Settings|Console Variables", meta = ( ToolTip = "Sets a console variable at the given Priority. This is useful for ensuring proper CVar scope as Execute Console Command applies to global scope overriding everything. A CVar can only be changed by a Priority equal to or higher than the one that last set it." ) )
+	void SetFloatConsoleVariable( const FString& Variable, const float Value, const EGameUserSettingsEnhancedPriority Priority = EGameUserSettingsEnhancedPriority::GameSetting );
 
 	UFUNCTION( BlueprintCallable, Category = "Settings|Console Variables" )
 	FString GetStringConsoleVariable( const FString& Variable ) const;
 
-	UFUNCTION( BlueprintCallable, Category = "Settings|Console Variables", meta = ( ToolTip = "Sets a ECVF_SetByGameSetting scoped console variable. This is useful for ensuring propery CVar scope as Execute Console Command applies to global scope overriding everything." ) )
-	void SetStringConsoleVariable( const FString& Variable, const FString& Value );
+	UFUNCTION( BlueprintCallable, Category = "Settings|Console Variables", meta = ( ToolTip = "Sets a console variable at the given Priority. This is useful for ensuring proper CVar scope as Execute Console Command applies to global scope overriding everything. A CVar can only be changed by a Priority equal to or higher than the one that last set it." ) )
+	void SetStringConsoleVariable( const FString& Variable, const FString& Value, const EGameUserSettingsEnhancedPriority Priority = EGameUserSettingsEnhancedPriority::GameSetting );
+
+	UFUNCTION( BlueprintCallable, Category = "Settings|Console Variables", meta = ( ToolTip = "Unsets a console variable at the given Priority, removing that value from the CVar history so its value is recalculated from the remaining lower priorities. This is the inverse of the Set Console Variable functions when using the same Priority. Does nothing if the variable does not exist." ) )
+	void UnsetConsoleVariable( const FString& Variable, const EGameUserSettingsEnhancedPriority Priority = EGameUserSettingsEnhancedPriority::GameSetting );
 
 	UFUNCTION( BlueprintImplementableEvent, Category = "Settings|Event" )
 	void OnLoadBlueprintSettings();
@@ -85,6 +104,8 @@ public:
 
 protected:
 	bool bIsDirty = false;
+
+	static EConsoleVariableFlags ToConsoleVariableFlags( const EGameUserSettingsEnhancedPriority Priority );
 
 	void LoadBlueprintSettings();
 	void SaveBlueprintSettings();
