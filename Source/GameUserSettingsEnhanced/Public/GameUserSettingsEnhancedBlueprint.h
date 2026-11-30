@@ -81,6 +81,9 @@ public:
 	UFUNCTION( BlueprintCallable, Category = "Settings|Console Variables", meta = ( ToolTip = "Unsets a console variable at the given Priority, removing that value from the CVar history so its value is recalculated from the remaining lower priorities. This is the inverse of the Set Console Variable functions when using the same Priority. Does nothing if the variable does not exist." ) )
 	void UnsetConsoleVariable( const FString& Variable, const EGameUserSettingsEnhancedPriority Priority = EGameUserSettingsEnhancedPriority::GameSetting );
 
+	UFUNCTION( BlueprintCallable, Category = "Settings|UI", meta = ( ToolTip = "Sets the desired global UI (Slate) Application Scale. 1.0 is 100%." ) )
+	void SetApplicationScale( const float Scale );
+
 	UFUNCTION( BlueprintImplementableEvent, Category = "Settings|Event" )
 	void OnLoadBlueprintSettings();
 

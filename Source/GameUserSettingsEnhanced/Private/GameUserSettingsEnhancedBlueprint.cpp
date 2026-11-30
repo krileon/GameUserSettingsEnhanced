@@ -5,6 +5,7 @@
 #include "Misc/ConfigCacheIni.h"
 #include "UObject/UnrealType.h"
 #include "HAL/IConsoleManager.h"
+#include "Engine/UserInterfaceSettings.h"
 
 void UGameUserSettingsEnhancedBlueprint::LoadSettings( bool bForceReload )
 {
@@ -257,6 +258,17 @@ void UGameUserSettingsEnhancedBlueprint::UnsetConsoleVariable( const FString& Va
 	}
 
 	CVar->Unset( ToConsoleVariableFlags( Priority ) );
+}
+
+void UGameUserSettingsEnhancedBlueprint::SetApplicationScale( const float Scale )
+{
+	UUserInterfaceSettings* UISettings = GetMutableDefault<UUserInterfaceSettings>();
+
+	if ( ! UISettings ) {
+		return;
+	}
+
+	UISettings->ApplicationScale = Scale;
 }
 
 void UGameUserSettingsEnhancedBlueprint::SaveBlueprintSettings()
